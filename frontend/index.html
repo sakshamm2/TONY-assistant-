@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T.O.N.Y. // Your Personal AI Assistant</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Subtle Ambient Glow & Bottom Planetary Horizon Grid -->
+  <div class="ambient-backdrop"></div>
+  <canvas id="horizon-canvas" width="1400" height="220"></canvas>
+
+  <!-- TOP TELEMETRY & CORNER HEADER BAR -->
+  <header class="hud-top-bar">
+    <div class="top-left-tag">
+      <div class="corner-bracket-left"></div>
+      <div class="micro-motto">
+        <div>INTELLIGENCE FOR</div>
+        <div>A BETTER YOU</div>
+      </div>
+    </div>
+
+    <!-- TOP-RIGHT TASKBAR PERFORMANCE PILLS + CONNECTED TAG -->
+    <div class="top-right-cluster">
+      <div class="taskbar-perf-group">
+        <div class="perf-chip">
+          <span class="p-lbl">CPU</span>
+          <span class="p-val" id="top-cpu">14%</span>
+        </div>
+        <div class="perf-chip">
+          <span class="p-lbl">RAM AVAIL</span>
+          <span class="p-val" id="top-ram-avail">8.2 GB</span>
+        </div>
+        <div class="perf-chip">
+          <span class="p-lbl">GPU</span>
+          <span class="p-val" id="top-gpu">6%</span>
+        </div>
+        <div class="perf-chip">
+          <span class="p-lbl">DISK</span>
+          <span class="p-val" id="top-disk">51%</span>
+        </div>
+        <div class="perf-chip">
+          <span class="p-lbl">NET</span>
+          <span class="p-val" id="top-net">1.2 Mbps</span>
+        </div>
+        <button class="sound-test-btn" id="sound-btn" onclick="testAudioOutput()" title="Test Speaker / Earphone Audio">
+          🔊 AUDIO ON
+        </button>
+      </div>
+
+      <div class="top-right-tag">
+        <div class="micro-motto right-align">
+          <div>CONNECTED</div>
+          <div>ANYTIME ANYWHERE</div>
+        </div>
+        <div class="corner-bracket-right"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN HOLOGRAPHIC HUD -->
+  <main class="hud-main-grid">
+    <!-- LEFT COLUMN: CALENDAR + 4-RING SYSTEM STATUS -->
+    <aside class="hud-column left-column">
+      <!-- CALENDAR CARD -->
+      <section class="glass-card calendar-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <svg class="card-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>Calendar</span>
+          </div>
+          <div class="cal-month-nav">
+            <span class="nav-arrow" onclick="changeMonth(-1)">&#8249;</span>
+            <span id="cal-month-label">Nov 2026</span>
+            <span class="nav-arrow" onclick="changeMonth(1)">&#8250;</span>
+          </div>
+        </div>
+
+        <div class="cal-weekdays">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div class="cal-days-grid" id="cal-days-grid"></div>
+
+        <div class="schedule-list" id="schedule-list">
+          <div class="sched-item" onclick="triggerQuickCommand('open calendar')">
+            <span class="cyan-dot"></span>
+            <span class="sched-time">09:00</span>
+            <span class="sched-name">Team Sync</span>
+          </div>
+          <div class="sched-item" onclick="triggerQuickCommand('open calendar')">
+            <span class="cyan-dot"></span>
+            <span class="sched-time">11:30</span>
+            <span class="sched-name">Product Review</span>
+          </div>
+          <div class="sched-item" onclick="triggerQuickCommand('open calendar')">
+            <span class="cyan-dot"></span>
+            <span class="sched-time">15:00</span>
+            <span class="sched-name">Strategy Planning</span>
+          </div>
+          <div class="sched-item" onclick="triggerQuickCommand('open clock')">
+            <span class="cyan-dot"></span>
+            <span class="sched-time">17:00</span>
+            <span class="sched-name">Gym Session</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SYSTEM STATUS CARD (4 NEON RING GAUGES) -->
+      <section class="glass-card status-card">
+        <div class="card-header compact">
+          <div class="card-title-group">
+            <svg class="card-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span class="status-header-text">SYSTEM STATUS</span>
+          </div>
+        </div>
+
+        <div class="rings-row">
+          <!-- CPU Ring -->
+          <div class="ring-gauge-item">
+            <div class="svg-ring-wrap">
+              <svg viewBox="0 0 80 80">
+                <circle class="ring-bg" cx="40" cy="40" r="32"></circle>
+                <circle class="ring-fill" id="ring-cpu" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="120"></circle>
+              </svg>
+              <div class="ring-center-info">
+                <span class="ring-mini-icon">⚙</span>
+                <span class="ring-pct" id="gauge-cpu">40%</span>
+              </div>
+            </div>
+            <span class="ring-label">CPU</span>
+          </div>
+
+          <!-- MEMORY Ring -->
+          <div class="ring-gauge-item">
+            <div class="svg-ring-wrap">
+              <svg viewBox="0 0 80 80">
+                <circle class="ring-bg" cx="40" cy="40" r="32"></circle>
+                <circle class="ring-fill" id="ring-ram" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="60"></circle>
+              </svg>
+              <div class="ring-center-info">
+                <span class="ring-mini-icon">▤</span>
+                <span class="ring-pct" id="gauge-ram">74%</span>
+              </div>
+            </div>
+            <span class="ring-label">MEMORY</span>
+          </div>
+
+          <!-- STORAGE / GPU Ring -->
+          <div class="ring-gauge-item">
+            <div class="svg-ring-wrap">
+              <svg viewBox="0 0 80 80">
+                <circle class="ring-bg" cx="40" cy="40" r="32"></circle>
+                <circle class="ring-fill" id="ring-disk" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="95"></circle>
+              </svg>
+              <div class="ring-center-info">
+                <span class="ring-mini-icon">⛁</span>
+                <span class="ring-pct" id="gauge-disk">52%</span>
+              </div>
+            </div>
+            <span class="ring-label">STORAGE</span>
+          </div>
+
+          <!-- AI CORE Ring -->
+          <div class="ring-gauge-item">
+            <div class="svg-ring-wrap">
+              <svg viewBox="0 0 80 80">
+                <circle class="ring-bg" cx="40" cy="40" r="32"></circle>
+                <circle class="ring-fill" id="ring-core" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="10"></circle>
+              </svg>
+              <div class="ring-center-info">
+                <span class="ring-mini-icon">⚛</span>
+                <span class="ring-pct" id="gauge-core">96%</span>
+              </div>
+            </div>
+            <span class="ring-label">AI CORE</span>
+          </div>
+        </div>
+
+        <div class="status-card-footer">
+          <div class="op-indicator">
+            <span class="green-dot"></span>
+            <span>All Systems Operational</span>
+          </div>
+          <span class="ver-text">v3.0.0</span>
+        </div>
+      </section>
+    </aside>
+
+    <!-- CENTER COLUMN: HOLOGRAPHIC SPHERE + SYMMETRICAL MIC WAVEFORM PILL -->
+    <section class="hud-column center-column">
+      <div class="core-reactor-stage" onclick="toggleMic()" title="Click to Speak to T.O.N.Y.">
+        <canvas id="core-canvas" width="580" height="520"></canvas>
+        <div class="core-center-titles">
+          <h1 class="tony-hero-title">TONY</h1>
+          <p class="tony-hero-sub">Your Personal AI Assistant</p>
+        </div>
+      </div>
+
+      <!-- PILL-SHAPED SYMMETRICAL WAVEFORM & CENTER MIC BAR -->
+      <div class="voice-pill-wrapper">
+        <div class="voice-pill-bar">
+          <canvas id="wave-left" width="195" height="46"></canvas>
+          <button type="button" class="center-mic-orb" id="mic-btn" onclick="toggleMic()" title="Speak to T.O.N.Y. (Hindi / English)">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
+            </svg>
+          </button>
+          <canvas id="wave-right" width="195" height="46"></canvas>
+        </div>
+
+        <p class="pill-tagline" id="live-subtitle">Speak. Plan. Create. Achieve.</p>
+
+        <!-- SLEEK GLASS COMMAND INPUT BAR (Type when not in a mood to speak) -->
+        <form class="hud-command-form" id="chat-form">
+          <input
+            type="text"
+            id="chat-input"
+            placeholder="Type a command or chat (e.g., 'open clock', 'play movies', 'open folder', 'read my emails')..."
+            autocomplete="off"
+          />
+          <button type="submit" class="hud-send-btn">SEND</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: TASKS / SYSTEM APPS / CHAT + EMAILS CARD -->
+    <aside class="hud-column right-column">
+      <!-- TOP CARD: TASKS (with seamless switcher for System Apps & Chat Log) -->
+      <section class="glass-card tasks-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <svg class="card-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 11 12 14 22 4"></polyline>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span id="right-top-title">Tasks</span>
+          </div>
+
+          <div class="card-mode-tabs">
+            <button class="mode-tab active" id="tab-tasks" onclick="switchRightTab('tasks')">All Tasks</button>
+            <button class="mode-tab" id="tab-apps" onclick="switchRightTab('apps')">Apps</button>
+            <button class="mode-tab" id="tab-chat" onclick="switchRightTab('chat')">Chat</button>
+          </div>
+        </div>
+
+        <!-- VIEW 1: TASKS LIST (Default, matching reference image) -->
+        <div class="tab-pane active" id="pane-tasks">
+          <div class="tasks-list" id="tasks-list"></div>
+        </div>
+
+        <!-- VIEW 2: INSTALLED SYSTEM APPS LAUNCHER -->
+        <div class="tab-pane" id="pane-apps">
+          <div class="apps-grid">
+            <button class="sys-app-btn" onclick="triggerQuickCommand('open clock')">🕒 Clock & Timer</button>
+            <button class="sys-app-btn" onclick="triggerQuickCommand('play movies')">🎬 Play Movies</button>
+            <button class="sys-app-btn" onclick="triggerQuickCommand('open folder')">📁 File Explorer</button>
+            <button class="sys-app-btn" onclick="triggerQuickCommand('open downloads folder')">⬇ Downloads</button>
+            <button class="sys-app-btn" onclick="triggerQuickCommand('open chrome')">🌐 Google Chrome</button>
+            <button class="sys-app-btn" onclick="triggerQuickCommand('open vscode')">💻 VS Code</button>
+            <button class="sys-app-btn" onclick="triggerQuickCommand('open calculator')">🧮 Calculator</button>
+            <button class="sys-app-btn" onclick="triggerQuickCommand('open whatsapp')">💬 WhatsApp</button>
+            <button class="sys-app-btn" onclick="triggerQuickCommand('open spotify')">🎵 Spotify</button>
+            <button class="sys-app-btn" onclick="triggerQuickCommand('open settings')">⚙ Settings</button>
+          </div>
+        </div>
+
+        <!-- VIEW 3: CONVERSATION LOG -->
+        <div class="tab-pane" id="pane-chat">
+          <div class="chat-history" id="chat-history"></div>
+        </div>
+      </section>
+
+      <!-- BOTTOM CARD: EMAILS -->
+      <section class="glass-card emails-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <svg class="card-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <span>Emails</span>
+          </div>
+          <span class="unread-link" id="unread-count-label" onclick="triggerQuickCommand('open gmail')" title="Click to open Gmail Inbox">
+            Unread (3) &#8250;
+          </span>
+        </div>
+
+        <div class="emails-list" id="emails-list"></div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- BOTTOM CORNER MOTTOS (Matching Reference Image) -->
+  <div class="bottom-left-motto">
+    <div>ANALYZE</div>
+    <div>ORGANIZE</div>
+    <div>SIMPLIFY</div>
+    <div>EMPOWER</div>
+  </div>
+
+  <div class="bottom-right-motto">
+    <div>A BRIGHTER</div>
+    <div>MORE PRODUCTIVE</div>
+    <div>TOMORROW</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
